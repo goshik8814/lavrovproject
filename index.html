@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Генератор надёжных паролей</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #7B3FA3;
+            color: #ffffff;
+        }
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            font-size: 18px;
+            margin: 0;
+        }
+        .help-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #9B59B6;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .help-btn:hover {
+            background: #8E44AD;
+            transform: scale(1.05);
+        }
+        .help-btn:active {
+            transform: scale(0.95);
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .input-btn {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #9B59B6, #8E44AD);
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .input-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .input-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .input-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .number-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            transition: border-color 0.2s ease, background 0.2s ease;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+        .number-input::-webkit-inner-spin-button,
+        .number-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .number-input:focus {
+            outline: none;
+            border-color: #9B59B6;
+            background: rgba(255,255,255,0.2);
+        }
+        .input-hint {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        .checkbox-group {
+            margin-top: 14px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            cursor: pointer;
+            padding: 6px 0;
+            border-radius: 6px;
+            transition: background 0.15s ease;
+        }
+        .checkbox-group label:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            accent-color: #9B59B6;
+            cursor: pointer;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #9B59B6, #8E44AD);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            margin-top: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .pwd-block {
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        .pwd-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            min-height: 28px;
+        }
+        .password-text {
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 15px;
+            word-break: break-all;
+            flex: 1;
+            min-width: 0;
+        }
+        .strength {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .weak { background: #C0392B; }
+        .medium { background: #F1C40F; color: #000; }
+        .strong { background: #27AE60; }
+        .copy-btn {
+            margin-top: 8px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #8E44AD;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .copy-btn:hover {
+            background: #7D3C98;
+        }
+        .copy-btn:active {
+            transform: scale(0.97);
+        }
+        .copied {
+            margin-top: 6px;
+            color: #2ECC71;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+        .copied.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .error-msg {
+            background: rgba(192, 57, 43, 0.3);
+            border: 1px solid #C0392B;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .tutorial-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .tutorial {
+            background: #6C3483;
+            padding: 16px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 360px;
+        }
+        .tutorial-text {
+            white-space: pre-wrap;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .tutorial-nav {
+            display: flex;
+            gap: 6px;
+        }
+        .tutorial-nav button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #9B59B6;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .tutorial-nav button:hover {
+            background: #8E44AD;
+        }
+        .slide-indicator {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 480px) {
+            .input-btn {
+                width: 56px;
+                height: 56px;
+                font-size: 26px;
+            }
+            .number-input {
+                padding: 14px;
+                font-size: 20px;
+            }
+        }
+        @media (max-width: 360px) {
+            .input-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <h1>Генератор паролей</h1>
+        <button class="help-btn" id="helpBtn">?</button>
+    </div>
+
+    <div class="card">
+        <label>Длина пароля:</label>
+        <div class="input-row">
+            <button class="input-btn minus-btn" data-target="length" data-min="4" data-max="64">−</button>
+            <input type="number" class="number-input" id="length" value="12" min="4" max="64">
+            <button class="input-btn plus-btn" data-target="length" data-min="4" data-max="64">+</button>
+        </div>
+        <div class="input-hint">от 4 до 64 символов</div>
+
+        <label style="margin-top:16px;">Количество паролей:</label>
+        <div class="input-row">
+            <button class="input-btn minus-btn" data-target="count" data-min="1" data-max="10">−</button>
+            <input type="number" class="number-input" id="count" value="3" min="1" max="10">
+            <button class="input-btn plus-btn" data-target="count" data-min="1" data-max="10">+</button>
+        </div>
+        <div class="input-hint">от 1 до 10 паролей</div>
+
+        <div class="checkbox-group">
+            <label><input type="checkbox" id="lower" checked> Строчные буквы (a-z)</label>
+            <label><input type="checkbox" id="upper" checked> Прописные буквы (A-Z)</label>
+            <label><input type="checkbox" id="digits" checked> Цифры (0-9)</label>
+            <label><input type="checkbox" id="special" checked> Спецсимволы (!, @, #, ...)</label>
+        </div>
+
+        <button class="btn" id="generateBtn">Сгенерировать</button>
+    </div>
+
+    <div class="card">
+        <div id="result"></div>
+    </div>
+</div>
+
+<div class="tutorial-overlay" id="tutorialOverlay">
+    <div class="tutorial">
+        <h2>Мини‑обучалка</h2>
+        <div class="tutorial-text" id="tutorialText"></div>
+        <div class="slide-indicator" id="slideIndicator">1 / 9</div>
+        <div class="tutorial-nav">
+            <button id="prevSlide">Назад</button>
+            <button id="nextSlide">Далее</button>
+            <button id="closeTutorial">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const slides = [
+        "Слайд 1.\n\nКриптография — наука о защите информации.",
+        "Слайд 2.\n\nПароли — важный инструмент криптографии.",
+        "Слайд 3.\n\nАнонимность и приватность в сети важны.",
+        "Слайд 4.\n\nНадёжный пароль должен быть длинным и сложным.",
+        "Слайд 5.\n\nЦифровая грамотность — важный навык современного человека.",
+        "Слайд 6.\n\nНе передавайте свои пароли другим людям.",
+        "Финал.\n\nЭто всё! Можете закрывать обучалку 😊",
+        "Эм…\n\nВы продолжаете жать «Далее»? 😄",
+        "Хорошо-хорошо.\n\nТеперь точно всё. Закрывайте окно 😉"
+    ];
+
+    let slideIndex = 0;
+
+    const helpBtn = document.getElementById("helpBtn");
+    const tutorialOverlay = document.getElementById("tutorialOverlay");
+    const tutorialText = document.getElementById("tutorialText");
+    const slideIndicator = document.getElementById("slideIndicator");
+    const prevSlide = document.getElementById("prevSlide");
+    const nextSlide = document.getElementById("nextSlide");
+    const closeTutorial = document.getElementById("closeTutorial");
+
+    const generateBtn = document.getElementById("generateBtn");
+    const lengthInput = document.getElementById("length");
+    const countInput = document.getElementById("count");
+    const resultDiv = document.getElementById("result");
+
+    helpBtn.addEventListener("click", () => {
+        tutorialOverlay.style.display = "flex";
+        slideIndex = 0;
+        updateTutorial();
+    });
+
+    closeTutorial.addEventListener("click", () => {
+        tutorialOverlay.style.display = "none";
+    });
+
+    tutorialOverlay.addEventListener("click", (e) => {
+        if (e.target === tutorialOverlay) {
+            tutorialOverlay.style.display = "none";
+        }
+    });
+
+    prevSlide.addEventListener("click", () => {
+        if (slideIndex > 0) {
+            slideIndex--;
+            updateTutorial();
+        }
+    });
+
+    nextSlide.addEventListener("click", () => {
+        if (slideIndex < slides.length - 1) {
+            slideIndex++;
+            updateTutorial();
+        }
+    });
+
+    function updateTutorial() {
+        tutorialText.textContent = slides[slideIndex];
+        slideIndicator.textContent = `${slideIndex + 1} / ${slides.length}`;
+    }
+
+    document.querySelectorAll('.input-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.target;
+            const min = parseInt(btn.dataset.min, 10);
+            const max = parseInt(btn.dataset.max, 10);
+            const input = document.getElementById(targetId);
+            let value = parseInt(input.value, 10) || min;
+
+            if (btn.classList.contains('minus-btn')) {
+                value = Math.max(min, value - 1);
+            } else {
+                value = Math.min(max, value + 1);
+            }
+
+            input.value = value;
+            updateButtonStates();
+        });
+    });
+
+    function updateButtonStates() {
+        const lengthValue = parseInt(lengthInput.value, 10) || 4;
+        const countValue = parseInt(countInput.value, 10) || 1;
+
+        document.querySelector('.minus-btn[data-target="length"]').disabled = lengthValue <= 4;
+        document.querySelector('.plus-btn[data-target="length"]').disabled = lengthValue >= 64;
+        document.querySelector('.minus-btn[data-target="count"]').disabled = countValue <= 1;
+        document.querySelector('.plus-btn[data-target="count"]').disabled = countValue >= 10;
+    }
+
+    function evaluateStrength(password) {
+        let sets = 0;
+        if (/[a-z]/.test(password)) sets++;
+        if (/[A-Z]/.test(password)) sets++;
+        if (/[0-9]/.test(password)) sets++;
+        if (/[^A-Za-z0-9]/.test(password)) sets++;
+
+        if (password.length < 8 || sets <= 1) {
+            return { text: "Слабый", cls: "weak" };
+        }
+
+        if (password.length >= 12 && sets >= 3) {
+            return { text: "Надёжный", cls: "strong" };
+        }
+
+        return { text: "Средний", cls: "medium" };
+    }
+
+    function secureRandomIndex(max) {
+        const array = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / max) * max;
+        let value;
+
+        do {
+            crypto.getRandomValues(array);
+            value = array[0];
+        } while (value >= limit);
+
+        return value % max;
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = secureRandomIndex(i + 1);
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateSinglePassword(length) {
+        const selectedSets = [];
+
+        if (document.getElementById("lower").checked) {
+            selectedSets.push("abcdefghijklmnopqrstuvwxyz");
+        }
+        if (document.getElementById("upper").checked) {
+            selectedSets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+        }
+        if (document.getElementById("digits").checked) {
+            selectedSets.push("0123456789");
+        }
+        if (document.getElementById("special").checked) {
+            selectedSets.push("!@#$%^&*()_+-=[]{};:,.<>/?");
+        }
+
+        if (selectedSets.length === 0) {
+            return "";
+        }
+
+        if (length < selectedSets.length) {
+            return null;
+        }
+
+        const passwordChars = [];
+
+        selectedSets.forEach(set => {
+            passwordChars.push(set[secureRandomIndex(set.length)]);
+        });
+
+        const allChars = selectedSets.join("");
+
+        while (passwordChars.length < length) {
+            passwordChars.push(allChars[secureRandomIndex(allChars.length)]);
+        }
+
+        shuffleArray(passwordChars);
+
+        return passwordChars.join('');
+    }
+
+    function generatePasswords() {
+        let length = parseInt(lengthInput.value, 10) || 12;
+        let count = parseInt(countInput.value, 10) || 3;
+
+        length = Math.max(4, Math.min(64, length));
+        count = Math.max(1, Math.min(10, count));
+
+        lengthInput.value = length;
+        countInput.value = count;
+
+        const hasLower = document.getElementById("lower").checked;
+        const hasUpper = document.getElementById("upper").checked;
+        const hasDigits = document.getElementById("digits").checked;
+        const hasSpecial = document.getElementById("special").checked;
+
+        if (!hasLower && !hasUpper && !hasDigits && !hasSpecial) {
+            resultDiv.innerHTML = '<div class="error-msg">Ошибка: выберите хотя бы один тип символов.</div>';
+            return;
+        }
+
+        const selectedTypesCount =
+            (hasLower ? 1 : 0) +
+            (hasUpper ? 1 : 0) +
+            (hasDigits ? 1 : 0) +
+            (hasSpecial ? 1 : 0);
+
+        if (length < selectedTypesCount) {
+            resultDiv.innerHTML = '<div class="error-msg">Ошибка: длина пароля меньше количества выбранных типов символов.</div>';
+            return;
+        }
+
+        if (length < 8) {
+            if (!confirm("⚠️ Короткий пароль!\n\nВы выбрали длину меньше 8 символов.\nТакой пароль может быть ненадёжным.\n\nПродолжить?")) {
+                return;
+            }
+        }
+
+        if (length > 20) {
+            if (!confirm("⚠️ Длинный пароль!\n\nВы выбрали длину больше 20 символов.\nТакой пароль может быть неудобен для ввода.\n\nПродолжить?")) {
+                return;
+            }
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i++) {
+            const pwd = generateSinglePassword(length);
+
+            if (!pwd) {
+                resultDiv.innerHTML = '<div class="error-msg">Ошибка генерации пароля.</div>';
+                return;
+            }
+
+            const strength = evaluateStrength(pwd);
+
+            const escapedPwd = pwd
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+
+            const block = document.createElement('div');
+            block.className = 'pwd-block';
+            block.style.animationDelay = `${i * 50}ms`;
+
+            block.innerHTML = `
+                <div class="pwd-line">
+                    <span class="password-text">${escapedPwd}</span>
+                    <span class="strength ${strength.cls}">${strength.text}</span>
+                </div>
+                <button class="copy-btn" data-password="${escapedPwd}">Копировать</button>
+                <div class="copied">✓ Скопировано!</div>
+            `;
+
+            fragment.appendChild(block);
+        }
+
+        resultDiv.innerHTML = '';
+        resultDiv.appendChild(fragment);
+    }
+
+    generateBtn.addEventListener("click", () => {
+        generateBtn.disabled = true;
+        generateBtn.textContent = "Генерация...";
+
+        setTimeout(() => {
+            generatePasswords();
+            generateBtn.disabled = false;
+            generateBtn.textContent = "Сгенерировать";
+            updateButtonStates();
+        }, 10);
+    });
+
+    resultDiv.addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest('.copy-btn');
+        if (!copyBtn) return;
+
+        const password = copyBtn.dataset.password;
+        if (!password) return;
+
+        const decodedPassword = password
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#039;/g, "'");
+
+        const copiedDiv = copyBtn.nextElementSibling;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(decodedPassword);
+            } else {
+                throw new Error('Clipboard API недоступен');
+            }
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = decodedPassword;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+
+            try {
+                document.execCommand('copy');
+            } catch (e2) {
+                alert('Не удалось скопировать автоматически. Скопируйте вручную.');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        copiedDiv.classList.add('show');
+        setTimeout(() => copiedDiv.classList.remove('show'), 1500);
+    });
+
+    [lengthInput, countInput].forEach(input => {
+        input.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                generateBtn.click();
+            }
+        });
+        input.addEventListener("input", updateButtonStates);
+    });
+
+    updateButtonStates();
+</script>
+
+</body>
+</html>
